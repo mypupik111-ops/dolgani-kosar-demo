@@ -1,0 +1,521 @@
+<!doctype html>
+<html data-demo-only lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#221933">
+  <meta name="description" content="Закрытая комната для займов между друзьями.">
+  <title>Долгани косарь</title>
+  <link rel="stylesheet" href="./vendor/daisyui.min.css">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">К содержимому</a>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-inner">
+        <a class="brand" href="./" aria-label="Долгани косарь, на главную">
+          <span class="brand-icon" aria-hidden="true">₽</span><span>Долгани<br>косарь<span class="brand-period">.</span></span>
+        </a>
+        <nav class="nav-buttons" aria-label="Разделы">
+          <button class="btn nav-button" type="button" data-view="overview" aria-current="page"><span aria-hidden="true">✦</span> Комната</button>
+          <button class="btn nav-button" type="button" data-view="loans"><span aria-hidden="true">↔</span> Займы</button>
+          <button class="btn nav-button" type="button" data-view="history"><span aria-hidden="true">◷</span> История</button>
+          <button class="btn nav-button" type="button" data-view="duels" hidden><span aria-hidden="true">ϟ</span> Споры</button>
+          <button class="btn nav-button" type="button" data-view="cabinet"><span aria-hidden="true">✿</span> Кабинет</button>
+        </nav>
+        <div class="account">
+          <button class="btn room-action" id="room-action" type="button">Создать комнату</button>
+          <button class="btn account-action" id="account-action" type="button">Войти по коду</button>
+          <button class="account-person" id="account-cabinet" type="button" aria-label="Открыть личный кабинет">
+            <span class="sticker account-avatar" id="user-avatar" aria-hidden="true"></span>
+            <span class="account-name" id="user-name">Саша</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace content" tabindex="-1">
+      <section class="room-hero" aria-labelledby="page-title">
+        <div class="room-hero-art" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="room-kind"><span aria-hidden="true">✦</span><span id="room-info">Демо-комната</span></p>
+          <h1 id="page-title" tabindex="-1">Свои люди</h1>
+          <p id="page-description">Залетай, если нужно до пятницы.</p>
+          <div class="action-dock">
+            <div class="action-hub" id="action-hub" data-open="false">
+              <button class="btn action-trigger" id="action-trigger" type="button" aria-expanded="false" aria-controls="action-options">
+                <span>Чё мутим?</span><span class="action-plus" aria-hidden="true">+</span>
+              </button>
+              <div class="action-options" id="action-options" hidden>
+                <button class="btn action-option" id="new-loan" type="button"><span aria-hidden="true">↔</span> Попросить в долг</button>
+                <button class="btn action-option" id="action-duel" type="button" hidden><span aria-hidden="true">ϟ</span> Создать спор</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <section class="crew" id="crew" aria-labelledby="crew-title" hidden>
+          <h2 id="crew-title"><span aria-hidden="true">✿</span> Кто в комнате</h2>
+          <ul id="crew-list" class="crew-list"></ul>
+        </section>
+      </section>
+
+      <aside id="summary" class="wallet" aria-labelledby="wallet-title" hidden>
+        <h2 id="wallet-title"><span aria-hidden="true">✧</span> Мой баланс</h2>
+        <div class="metric">
+          <div class="metric-label">Мне вернуть</div>
+          <strong class="metric-amount" id="owed">0 ₽</strong>
+          <p class="metric-caption" id="owed-caption">Нет активных займов</p>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Мне должны</div>
+          <strong class="metric-amount" id="lent">0 ₽</strong>
+          <p class="metric-caption" id="lent-caption">Нет активных займов</p>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Ждут ответа</div>
+          <strong class="metric-amount" id="requests">0</strong>
+          <p class="metric-caption" id="requests-caption">Открытые заявки</p>
+        </div>
+      </aside>
+
+      <article class="duel-arena" id="duel-arena" aria-labelledby="duel-title" hidden>
+        <div class="duel-side duel-side-left">
+          <span class="duel-emblem" id="duel-left-mark" aria-hidden="true"></span>
+          <strong id="duel-left-name"></strong><span class="duel-side-stake" id="duel-left-stake"></span>
+          <div class="duel-supporters" id="duel-left-bettors" role="group" hidden></div>
+        </div>
+        <div class="duel-center">
+          <div class="duel-bolt" aria-hidden="true"><span>✦</span><strong>ϟ</strong><span>✧</span></div>
+          <h3 id="duel-title"></h3>
+          <p id="duel-banner-status"></p>
+          <button class="btn duel-open" id="duel-open" type="button">Посмотреть спор</button>
+          <button class="btn duel-unpin" id="duel-unpin" type="button">Открепить</button>
+        </div>
+        <div class="duel-side duel-side-right">
+          <span class="duel-emblem" id="duel-right-mark" aria-hidden="true"></span>
+          <strong id="duel-right-name"></strong><span class="duel-side-stake" id="duel-right-stake"></span>
+          <div class="duel-supporters" id="duel-right-bettors" role="group" hidden></div>
+        </div>
+        <div class="duel-more" id="duel-arena-more" hidden></div>
+      </article>
+
+      <section id="room-canvas" aria-label="Модули комнаты" hidden>
+        <div class="canvas-picker" id="canvas-picker" data-open="false">
+          <button class="btn canvas-add" type="button" id="canvas-add" aria-label="Добавить модуль" title="Добавить модуль" aria-expanded="false" aria-controls="canvas-options">
+            <span class="canvas-add-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="canvas-options" id="canvas-options" hidden>
+            <button class="btn" type="button" data-toggle-module="loans" aria-pressed="false">Займы и заявки <span class="canvas-option-icon" aria-hidden="true">+</span></button>
+            <button class="btn" type="button" data-toggle-module="duels" aria-pressed="false" hidden>Список споров <span class="canvas-option-icon" aria-hidden="true">+</span></button>
+          </div>
+        </div>
+        <div class="canvas-grid" id="canvas-grid">
+          <section class="canvas-module" data-module="loans" aria-labelledby="canvas-loans-title" hidden>
+            <header class="canvas-module-header"><h3 id="canvas-loans-title">Займы и заявки</h3></header>
+            <div id="canvas-loans-body"></div>
+          </section>
+          <section class="canvas-module" data-module="duels" aria-labelledby="canvas-duels-title" hidden>
+            <header class="canvas-module-header"><h3 id="canvas-duels-title">Список споров</h3></header>
+            <div class="duel-list" id="canvas-duels"></div>
+            <p class="duel-empty" id="canvas-duels-empty" hidden>Пока нет активных споров.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="duel-section" id="duel-section" aria-labelledby="duel-heading" hidden>
+        <div class="duel-toolbar">
+          <h1 id="duel-heading">Споры <span>Демо · очки</span></h1>
+          <div class="duel-toolbar-actions">
+            <button class="btn duel-new" id="duel-new" type="button">Новый спор</button>
+          </div>
+        </div>
+        <div class="duel-personal">
+          <label>Участник демо <select class="select" id="duel-page-viewer"></select></label>
+          <p>Баланс <strong id="duel-page-balance" role="status"></strong></p>
+        </div>
+        <div class="duel-compact-group">
+          <h2>Активные</h2>
+          <p class="duel-pin-hint" id="duel-pin-hint">Закрепи спор, чтобы видеть его крупно на главной комнаты.</p>
+          <p class="duel-empty" id="duel-empty" hidden>Пока нет активных споров.</p>
+          <div class="duel-list" id="duel-active"></div>
+        </div>
+        <div class="duel-compact-group" id="duel-results-group" hidden>
+          <h2>Завершённые</h2>
+          <div class="duel-list" id="duel-results"></div>
+        </div>
+      </section>
+
+      <div class="room-board" id="room-board" hidden>
+        <section class="loans" id="loans-panel" aria-labelledby="loans-title">
+          <div class="loans-header">
+            <h2 id="loans-title">Займы и заявки</h2>
+            <div class="tabs tabs-box filter-tabs" role="group" aria-label="Фильтр по роли">
+              <button class="tab tab-active" type="button" data-filter="all" aria-pressed="true">Все</button>
+              <button class="tab" type="button" data-filter="borrowed" aria-pressed="false">Я занял</button>
+              <button class="tab" type="button" data-filter="lent" aria-pressed="false">Я одолжил</button>
+            </div>
+          </div>
+          <div id="loan-list" class="loan-list" aria-live="polite"></div>
+          <div id="empty" class="empty" hidden>
+            <span aria-hidden="true">◎</span>
+            <h3 id="empty-title">Тут пока пусто</h3>
+            <p id="empty-message">Новые заявки появятся здесь.</p>
+          </div>
+        </section>
+      </div>
+      <p class="workspace-note" id="room-note"><span aria-hidden="true">✦</span><span id="room-note-copy">Переводы между друзьями идут отдельно. Здесь живут договорённости.</span></p>
+      <section class="cabinet" id="cabinet" aria-labelledby="cabinet-title" hidden>
+        <header class="cabinet-header">
+          <div class="cabinet-identity">
+            <span class="sticker cabinet-avatar" id="cabinet-avatar" aria-hidden="true"></span>
+            <div>
+              <h1 id="cabinet-title">Личный кабинет</h1>
+              <p class="cabinet-user" id="cabinet-user"></p>
+              <p class="cabinet-room" id="cabinet-room"></p>
+            </div>
+          </div>
+          <button class="btn cabinet-profile" id="cabinet-profile" type="button">Профиль и репутация</button>
+        </header>
+        <div class="cabinet-grid">
+          <article class="cabinet-card-panel" aria-labelledby="cabinet-card-title">
+            <div class="cabinet-panel-header">
+              <h2 id="cabinet-card-title">Банковская карта</h2>
+              <span class="cabinet-demo-badge" id="cabinet-demo-badge">Демо</span>
+            </div>
+            <div class="demo-card-area" id="demo-card-area">
+              <div class="demo-card-art" id="demo-card-art">
+                <div class="demo-card-brand">
+                  <span>Долгани косарь</span>
+                  <span class="demo-card-chip" aria-hidden="true"></span>
+                </div>
+                <strong id="demo-card-mask" aria-label="Тестовая карта"></strong>
+                <p id="demo-card-status" role="status"></p>
+              </div>
+              <p class="cabinet-copy">Готовая тестовая карта для знакомства с привязкой.</p>
+              <button class="btn btn-primary" id="demo-card-action" type="button">Привязать демо-карту</button>
+            </div>
+            <div class="demo-wallet" id="demo-wallet" hidden>
+              <div class="cabinet-panel-header"><h3>Демо-кошелёк</h3><strong id="demo-wallet-balance">0 ₽</strong></div>
+              <p class="cabinet-copy">Тестовые рубли для примерки платежей. Настоящих списаний нет.</p>
+              <button class="btn btn-primary" id="demo-topup-open" type="button">Пополнить</button>
+            </div>
+            <div class="cabinet-payment-state" id="cabinet-payment-state" hidden>
+              <strong id="cabinet-payment-status">Открываем кабинет…</strong>
+              <p class="cabinet-copy" id="cabinet-payment-copy" hidden>Переводы по займам идут напрямую между участниками.</p>
+            </div>
+          </article>
+          <article class="cabinet-loans-panel" aria-labelledby="cabinet-loans-title">
+            <h2 id="cabinet-loans-title">Мои займы</h2>
+            <div class="cabinet-loan-row">
+              <div><span>Мне вернуть</span><strong id="cabinet-owed">0 ₽</strong></div>
+              <button class="btn cabinet-loan-button" data-cabinet-filter="borrowed" type="button">Я занял</button>
+            </div>
+            <div class="cabinet-loan-row">
+              <div><span>Мне должны</span><strong id="cabinet-lent">0 ₽</strong></div>
+              <button class="btn cabinet-loan-button" data-cabinet-filter="lent" type="button">Я одолжил</button>
+            </div>
+            <button class="btn cabinet-loan-button" id="cabinet-history" type="button">История займов</button>
+            <details class="payment-terms">
+              <summary>Условия сервиса и комиссия</summary>
+              <p>Площадка помогает зафиксировать условия займа. Заёмщик и займодавец договариваются друг с другом и переводят деньги напрямую.</p>
+              <p>Тариф для прототипа · 0,1% от суммы каждой тестовой операции в рублях. Комиссия показывается заранее. В реальных займах сейчас списаний нет.</p>
+              <p>В спорах используются игровые очки. Их нельзя обменять на рубли или вывести.</p>
+            </details>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="loan-row-template">
+    <article class="loan-row">
+      <div class="loan-person">
+        <span class="sticker loan-avatar" aria-hidden="true"></span>
+        <div class="loan-label"><strong class="loan-title"></strong><span class="loan-caption"></span></div>
+      </div>
+      <div class="loan-date"><span class="loan-date-label">Вернуть до</span><strong class="loan-due"></strong></div>
+      <span class="badge loan-status"></span>
+      <div class="loan-numbers"><strong class="loan-amount"></strong><span class="loan-rate"></span></div>
+      <button type="button" class="btn btn-ghost row-action">Открыть</button>
+    </article>
+  </template>
+
+  <template id="fund-card-template">
+    <article class="fund-card">
+      <div class="fund-card-person">
+        <span class="sticker fund-avatar" aria-hidden="true"></span>
+        <div><p class="fund-card-owner"></p><h3 class="fund-card-title"></h3></div>
+      </div>
+      <div class="fund-card-progress">
+        <span class="fund-card-total"></span>
+        <progress class="fund-meter"></progress>
+      </div>
+      <button class="btn fund-card-open" type="button">Посмотреть</button>
+    </article>
+  </template>
+
+  <template id="fund-part-template">
+    <li class="fund-part">
+      <span class="sticker fund-part-avatar" aria-hidden="true"></span>
+      <div class="fund-part-person"><strong class="fund-part-name"></strong><p class="fund-part-note"></p></div>
+      <strong class="fund-part-amount"></strong>
+      <button class="btn fund-part-action" type="button" hidden></button>
+    </li>
+  </template>
+
+  <template id="duel-bet-template">
+    <li class="duel-bet">
+      <span class="sticker duel-bet-avatar" aria-hidden="true"></span>
+      <div><strong class="duel-bet-name"></strong><span class="duel-bet-side"></span></div>
+      <span class="duel-bet-value"></span>
+    </li>
+  </template>
+
+  <template id="duel-extra-template">
+    <div class="duel-extra-field">
+      <label><span></span><input class="input" name="outcome" maxlength="48" required></label>
+      <button class="btn close-dialog" type="button">×</button>
+    </div>
+  </template>
+
+  <template id="canvas-controls">
+    <div class="canvas-controls">
+      <div class="canvas-sizes" role="group" aria-label="Размер модуля">
+        <button class="btn" type="button" data-module-size="compact" aria-label="Малый размер" title="Малый размер" aria-pressed="false"><span class="canvas-size-icon" aria-hidden="true"></span></button>
+        <button class="btn" type="button" data-module-size="wide" aria-label="Большой размер" title="Большой размер" aria-pressed="false"><span class="canvas-size-icon" aria-hidden="true"></span></button>
+      </div>
+      <button class="btn canvas-remove" type="button" aria-label="Убрать модуль" title="Убрать модуль">×</button>
+    </div>
+  </template>
+
+  <template id="duel-list-template">
+    <article class="duel-compact">
+      <div class="duel-compact-info">
+        <h3 class="duel-compact-title"></h3>
+        <p class="duel-compact-options"></p>
+      </div>
+      <p class="duel-compact-state"></p>
+      <div class="duel-compact-actions">
+        <button class="btn duel-compact-pin" type="button">Закрепить</button>
+        <button class="btn duel-compact-open" type="button">Посмотреть спор</button>
+      </div>
+    </article>
+  </template>
+
+  <dialog class="modal" id="loan-dialog" aria-labelledby="loan-dialog-title">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div><h2 id="loan-dialog-title">Попросить в долг</h2><p>Друзья увидят сумму, процент и дату возврата.</p></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <form id="loan-form">
+        <div class="form-pair">
+          <label>Сумма, ₽<input class="input" name="amount" inputmode="decimal" placeholder="1000" maxlength="9" required autofocus></label>
+          <label>Процент за весь срок<input class="input" name="rate" inputmode="decimal" value="5" maxlength="6" required></label>
+        </div>
+        <label>Дата возврата<input class="input" name="due" type="date" required></label>
+        <label>На что нужны деньги <span class="optional">· необязательно</span><input class="input" name="note" maxlength="120" placeholder="Например, на билеты"></label>
+        <label class="loan-group-option" id="loan-group-option" hidden><input type="checkbox" name="group" id="loan-group"> Собрать по частям <span>· демо</span></label>
+        <div class="calculation"><span>Всего к возврату</span><output id="calculated">—</output></div>
+        <p class="detail-instruction" id="loan-fee-preview" hidden></p>
+        <p class="form-error" id="loan-error" role="alert"></p>
+        <button class="btn btn-primary form-submit" type="submit">Опубликовать заявку</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="demo-topup-dialog" aria-labelledby="demo-topup-title">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div><h2 id="demo-topup-title">Пополнить демо-кошелёк</h2><p>Тестовая операция без списания с карты.</p></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <form id="demo-topup-form">
+        <div class="topup-presets" role="group" aria-label="Быстрый выбор суммы">
+          <button class="btn cabinet-loan-button" type="button" data-topup="500">500 ₽</button>
+          <button class="btn cabinet-loan-button" type="button" data-topup="1000">1 000 ₽</button>
+          <button class="btn cabinet-loan-button" type="button" data-topup="3000">3 000 ₽</button>
+        </div>
+        <label>Сумма пополнения, ₽<input class="input" name="amount" inputmode="decimal" maxlength="9" required></label>
+        <dl class="detail-terms">
+          <dt>Зачислим</dt><dd id="topup-net">—</dd>
+          <dt>Комиссия · 0,1%</dt><dd id="topup-fee">—</dd>
+          <dt>Всего в демо</dt><dd id="topup-total">—</dd>
+        </dl>
+        <p class="form-error" id="topup-error" role="alert"></p>
+        <button class="btn btn-primary form-submit" type="submit">Пополнить в демо</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="account-dialog" aria-labelledby="account-title">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div><h2 id="account-title">Ваша компания</h2><p>Участники подключаются по коду комнаты.</p></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <div class="tabs tabs-box account-tabs" role="group" aria-label="Действие с комнатой">
+        <button class="tab" type="button" data-auth="rooms" aria-pressed="false">Создать</button>
+        <button class="tab" type="button" data-auth="join" aria-pressed="false">Вступить</button>
+        <button class="tab" type="button" data-auth="login" aria-pressed="false">Войти</button>
+      </div>
+      <form id="account-form">
+        <label id="room-field">Название комнаты<input class="input" name="room" maxlength="48" minlength="2" placeholder="Свои люди"></label>
+        <label id="invite-field">Код комнаты<input class="input code-input" name="invite" maxlength="12" minlength="12" autocapitalize="characters" spellcheck="false" placeholder="12 символов"></label>
+        <label>Ваше имя<input class="input" name="name" autocomplete="username" minlength="2" maxlength="32" required placeholder="Саша"></label>
+        <label>Пароль<input class="input" name="password" type="password" minlength="8" maxlength="128" required placeholder="От 8 символов"></label>
+        <p class="form-error" id="account-error" role="alert"></p>
+        <button class="btn btn-primary form-submit" id="account-submit" type="submit">Создать комнату</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="invite-dialog" aria-labelledby="invite-title">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div><h2 id="invite-title">Пригласить друзей</h2><p>Отправьте код тем, кого хотите впустить в комнату.</p></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <label>Код комнаты<input class="input code-input" id="invite-code" readonly></label>
+      <button class="btn btn-primary form-submit" id="copy-invite" type="button">Скопировать код</button>
+      <p class="form-error" id="invite-error" role="status"></p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="detail-dialog" aria-labelledby="detail-title">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div class="detail-person"><span class="sticker detail-avatar" id="detail-avatar" aria-hidden="true" hidden></span><div><h2 id="detail-title"></h2><p id="detail-parties"></p></div></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <dl id="detail-terms" class="detail-terms"></dl>
+      <p id="detail-profile" class="detail-profile" hidden></p>
+      <p id="detail-instruction" class="detail-instruction"></p>
+      <details id="loan-receipt" class="loan-receipt" hidden>
+        <summary>Черновик расписки</summary>
+        <p class="detail-instruction" id="receipt-notice"></p>
+        <label>Текст расписки<textarea class="input receipt-text" id="receipt-text" rows="9" readonly></textarea></label>
+        <button class="btn cabinet-loan-button" id="receipt-download" type="button">Скачать текст</button>
+      </details>
+      <p id="review-saved" class="review-saved" role="status" hidden></p>
+      <form id="lender-review" hidden>
+        <fieldset class="review-fieldset">
+          <legend>Как тебя выручили?</legend>
+          <div class="stars">
+            <label><input type="radio" name="stars" value="1" required aria-label="1 звезда"><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="stars" value="2" aria-label="2 звезды"><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="stars" value="3" aria-label="3 звезды"><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="stars" value="4" aria-label="4 звезды"><span aria-hidden="true">★</span></label>
+            <label><input type="radio" name="stars" value="5" aria-label="5 звёзд"><span aria-hidden="true">★</span></label>
+          </div>
+        </fieldset>
+        <button class="btn btn-primary form-submit" type="submit">Поставить оценку</button>
+      </form>
+      <p class="form-error" id="detail-error" role="alert"></p>
+      <button class="btn btn-primary form-submit" id="detail-action" type="button" hidden></button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="profile-dialog" aria-labelledby="profile-name">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div class="detail-person"><span class="sticker profile-avatar" id="profile-avatar" aria-hidden="true"></span><div><h2 id="profile-name"></h2><p>Репутация в комнате</p></div></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <div class="profile-stats">
+        <div><span>Как кредитор</span><strong id="profile-lent"></strong><p id="profile-rating"></p></div>
+        <div><span>Как заёмщик</span><strong id="profile-borrowed"></strong><p>По займам, закрытым участниками</p></div>
+      </div>
+      <p class="detail-instruction">В рейтинг идёт одна оценка от каждого заёмщика. Средняя появится после оценок от трёх разных людей.</p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="fund-dialog" aria-labelledby="fund-title">
+    <div class="modal-box dialog-box fund-dialog-box">
+      <div class="dialog-header">
+        <div class="detail-person"><span class="sticker detail-avatar" id="fund-avatar" aria-hidden="true"></span><div><h2 id="fund-title"></h2><p id="fund-owner"></p></div></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <div class="fund-summary">
+        <div class="fund-summary-top"><strong id="fund-total" role="status"></strong><span id="fund-phase" class="fund-chip"></span></div>
+        <progress class="fund-meter" id="fund-meter" aria-label="Собрано"></progress>
+        <p id="fund-terms"></p>
+      </div>
+      <label class="fund-role">Участник демо <select class="select" id="fund-viewer"></select></label>
+      <ul id="fund-parts" class="fund-parts" aria-label="Участники сбора"></ul>
+      <p id="fund-hint" class="fund-hint"></p>
+      <form id="fund-pledge" hidden>
+        <label>Сколько подкинуть, ₽<input class="input" name="amount" inputmode="decimal" placeholder="1000" maxlength="9" required></label>
+        <button class="btn btn-primary form-submit" type="submit">Забронировать часть</button>
+      </form>
+      <p class="form-error" id="fund-error" role="alert"></p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="duel-dialog" aria-labelledby="duel-detail-title">
+    <div class="modal-box dialog-box duel-dialog-box">
+      <div class="dialog-header">
+        <div><h2 id="duel-detail-title"></h2><p id="duel-host"></p></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <div class="duel-rule"><strong>Как решается спор</strong><p id="duel-rule-text"></p></div>
+      <div class="duel-account-line">
+        <label>Участник демо<select class="select" id="duel-viewer"></select></label>
+        <p>Баланс <strong id="duel-balance" role="status"></strong></p>
+      </div>
+      <p class="duel-bank" id="duel-bank"></p>
+      <ul class="duel-bets" id="duel-bets" aria-label="Ставки участников"></ul>
+      <div class="duel-settlement" id="duel-settlement" hidden>
+        <strong id="duel-winner" role="status"></strong>
+        <p id="duel-payout-note"></p>
+      </div>
+      <form id="duel-pledge" hidden>
+        <div class="form-pair">
+          <label>Исход<select class="select" name="side"></select></label>
+          <label>Очки<input class="input" name="points" type="number" min="1" step="1" required placeholder="20"></label>
+        </div>
+        <button class="btn btn-primary form-submit" type="submit">Поставить очки</button>
+      </form>
+      <button class="btn duel-part-action" id="duel-withdraw" type="button" hidden>Снять мою ставку</button>
+      <div class="duel-judge" id="duel-judge" hidden>
+        <p>Если по правилу спора победителя нет, выбери ничью или отмену. Очки вернутся всем.</p>
+        <div>
+          <div id="duel-picks"></div>
+          <button class="btn duel-part-action" id="duel-pick-void" type="button">Ничья или отмена</button>
+        </div>
+      </div>
+      <p class="form-error" id="duel-error" role="alert"></p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="duel-create-dialog" aria-labelledby="duel-create-title">
+    <div class="modal-box dialog-box">
+      <div class="dialog-header">
+        <div><h2 id="duel-create-title">Новый спор</h2><p>Задай вопрос о событии и добавь возможные исходы.</p></div>
+        <button class="btn btn-ghost close-dialog" type="button" data-dismiss aria-label="Закрыть">×</button>
+      </div>
+      <form id="duel-create">
+        <label>О чём спор<input class="input" name="title" maxlength="96" required placeholder="Кто победит в матче?"></label>
+        <div class="form-pair" id="duel-outcome-fields">
+          <label>Первый исход<input class="input" name="outcome" maxlength="48" required placeholder="Спартак"></label>
+          <label>Второй исход<input class="input" name="outcome" maxlength="48" required placeholder="ЦСКА"></label>
+        </div>
+        <button class="btn duel-part-action" id="duel-add-outcome" type="button">+ Добавить исход</button>
+        <label>Как определим исход<textarea class="input duel-rule-input" name="rule" maxlength="180" required placeholder="Например, смотрим официальный результат матча"></textarea></label>
+        <label>Кто объявит результат<select class="select" name="judge"></select></label>
+        <p class="form-error" id="duel-create-error" role="alert"></p>
+        <button class="btn btn-primary form-submit" type="submit">Создать спор</button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="celebration" id="celebration" hidden>
+    <span class="celebration-particles" aria-hidden="true"><i>✦</i><i>✶</i><i>✦</i><i>✶</i><i>✦</i></span>
+    <span class="sticker celebration-avatar" id="celebration-avatar" aria-hidden="true"></span>
+    <div><strong>Косарь дома!</strong><p id="celebration-message" role="status"></p></div>
+  </div>
+  <p id="toast" class="toast-message" role="status" hidden></p>
+</body>
+</html>
