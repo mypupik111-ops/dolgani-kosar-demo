@@ -2,13 +2,13 @@
 <html data-demo-only lang="ru" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#221933">
   <meta name="description" content="Закрытая комната для займов между друзьями.">
   <title>Долгани косарь</title>
   <link rel="stylesheet" href="./vendor/daisyui.min.css">
-  <link rel="stylesheet" href="./styles.css?v=32670cc4514a">
-  <script type="module" src="./app.mjs?v=dbc8c32cb58b"></script>
+  <link rel="stylesheet" href="./styles.css?v=862c6c33db7a">
+  <script type="module" src="./app.mjs?v=13592dc6ecbf"></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">К содержимому</a>
@@ -87,11 +87,17 @@
           <div class="duel-supporters" id="duel-left-bettors" role="group" hidden></div>
         </div>
         <div class="duel-center">
-          <div class="duel-bolt" aria-hidden="true"><span>✦</span><strong>ϟ</strong><span>✧</span></div>
-          <h3 id="duel-title"></h3>
-          <p id="duel-banner-status"></p>
-          <button class="btn duel-open" id="duel-open" type="button">Посмотреть спор</button>
-          <button class="btn duel-unpin" id="duel-unpin" type="button">Открепить</button>
+          <div class="duel-head">
+            <div class="duel-bolt" aria-hidden="true"><span>✦</span><strong>ϟ</strong><span>✧</span></div>
+            <div class="duel-intro">
+              <h3 id="duel-title"></h3>
+              <p id="duel-banner-status"></p>
+            </div>
+          </div>
+          <div class="duel-actions">
+            <button class="btn duel-open" id="duel-open" type="button">Посмотреть спор</button>
+            <button class="btn duel-unpin" id="duel-unpin" type="button">Открепить</button>
+          </div>
         </div>
         <div class="duel-side duel-side-right">
           <span class="duel-emblem" id="duel-right-mark" aria-hidden="true"></span>

@@ -1061,6 +1061,7 @@ for (const button of $$("[data-toggle-module]")) {
 }
 
 function selectView(nextView, role = "all") {
+  const changed = view !== nextView;
   actionMenu.close();
   canvasMenu.close();
   view = nextView;
@@ -1068,6 +1069,7 @@ function selectView(nextView, role = "all") {
   if (routedViews.has(view)) window.history.replaceState(null, "", "#" + view);
   else if (routedViews.has(location.hash.slice(1))) window.history.replaceState(null, "", location.pathname + location.search);
   render();
+  if (changed) window.scrollTo({ top: 0 });
 }
 
 $$(".nav-button[data-view]").forEach((button) => button.addEventListener("click", () => selectView(button.dataset.view)));

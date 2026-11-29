@@ -262,6 +262,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .duel-supporters { display: flex; flex-wrap: wrap; justify-content: center; gap: .07rem; margin-top: .23rem; }
 .duel-supporter { width: 1.56rem; }
 .duel-center { display: grid; min-width: 0; justify-items: center; gap: .29rem; color: var(--cream); text-align: center; }
+.duel-head, .duel-actions { display: grid; min-width: 0; justify-items: center; gap: .29rem; }
+.duel-intro { display: grid; gap: .24rem; min-width: 0; }
 .duel-center h3 { font-size: clamp(.97rem, 2.35vw, 1.28rem); font-weight: 850; line-height: 1.09; letter-spacing: -.031em; overflow-wrap: anywhere; }
 .duel-center p { color: #efd5eb; font-size: .82rem; }
 .duel-bolt { display: flex; height: 2.35rem; align-items: center; gap: .22rem; color: #ffdb87; }
@@ -406,19 +408,21 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .workspace-note { display: flex; gap: .45rem; align-items: baseline; margin-top: 1.05rem; color: #c7b3d3; font-size: .86rem; }
 .workspace-note [aria-hidden] { color: #e0bb81; }
 
-@container (max-width: 30rem) {
-  .canvas-module .loan-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "person person amount" "date status action"; }
-  .canvas-module .loan-person { grid-area: person; }
-  .canvas-module .loan-date { grid-area: date; }
-  .canvas-module .loan-status { grid-area: status; }
-  .canvas-module .loan-numbers { grid-area: amount; }
-  .canvas-module .row-action { grid-area: action; }
-  .canvas-module .fund-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "person action" "progress progress"; }
-  .canvas-module .fund-card-person { grid-area: person; }
-  .canvas-module .fund-card-progress { grid-area: progress; }
-  .canvas-module .fund-card-open { grid-area: action; }
-  .canvas-module .duel-compact { grid-template-columns: minmax(0, 1fr) auto; }
-  .canvas-module .duel-compact-actions { grid-column: 1 / -1; }
+@media (min-width: 761px) {
+  @container (max-width: 30rem) {
+    .canvas-module .loan-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "person person amount" "date status action"; }
+    .canvas-module .loan-person { grid-area: person; }
+    .canvas-module .loan-date { grid-area: date; }
+    .canvas-module .loan-status { grid-area: status; }
+    .canvas-module .loan-numbers { grid-area: amount; }
+    .canvas-module .row-action { grid-area: action; }
+    .canvas-module .fund-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "person action" "progress progress"; }
+    .canvas-module .fund-card-person { grid-area: person; }
+    .canvas-module .fund-card-progress { grid-area: progress; }
+    .canvas-module .fund-card-open { grid-area: action; }
+    .canvas-module .duel-compact { grid-template-columns: minmax(0, 1fr) auto; }
+    .canvas-module .duel-compact-actions { grid-column: 1 / -1; }
+  }
 }
 
 .cabinet { display: grid; gap: 1.2rem; }
@@ -666,63 +670,177 @@ dialog.modal::backdrop { background: #140d238f; }
   .nav-button { flex: 1; min-height: 2rem; padding-inline: .27rem; gap: .25rem; font-size: .84rem; }
 }
 
-@media (max-width: 690px) {
-  .workspace[data-view="overview"] .room-hero { grid-template-columns: minmax(0, 1fr); align-content: end; }
-  .crew { justify-self: stretch; width: auto; margin: 0 .75rem .75rem; }
-  .crew-member { flex-basis: 2.95rem; }
-  .crew-list { gap: .28rem; }
-  .crew-avatar { width: 2.36rem; }
-  .wallet { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .4rem; }
+@media (max-width: 760px) {
+  :root { --phone-nav: calc(4.2rem + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: var(--phone-nav); }
+  .masthead { z-index: auto; padding-top: env(safe-area-inset-top, 0px); }
+  .masthead-inner, .content { width: min(100% - 1.5rem, 40rem); }
+  .masthead-inner { min-height: 3.6rem; padding-block: .38rem; }
+  .brand { min-height: 2.75rem; }
+  .content { padding-block: .8rem calc(var(--phone-nav) + 1rem); }
+  .btn { font-size: .93rem; }
+
+  .nav-buttons {
+    position: fixed;
+    z-index: 5;
+    inset: auto 0 0;
+    justify-content: center;
+    gap: .12rem;
+    min-height: var(--phone-nav);
+    padding: .35rem max(.5rem, env(safe-area-inset-right)) calc(.35rem + env(safe-area-inset-bottom, 0px)) max(.5rem, env(safe-area-inset-left));
+    border: 0;
+    border-top: 1px solid #775b8e;
+    border-radius: 0;
+    background: #281c36f5;
+    box-shadow: 0 -5px 22px #170f2280;
+    backdrop-filter: blur(12px);
+  }
+  .nav-button {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: .22rem;
+    min-width: 0;
+    max-width: 8rem;
+    min-height: 3.25rem;
+    padding: .22rem .1rem;
+    font-size: .76rem;
+    line-height: 1.15;
+  }
+  .nav-button span { display: block; font-size: 1.23rem; line-height: 1; }
+  .nav-button:focus-visible { outline-offset: -2px; }
+  .room-action, .account-action { min-height: 2.75rem; padding-inline: .4rem; font-size: .78rem; }
+  html[data-demo-only] .account-person { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
+  html[data-demo-only] .account-avatar { display: block; width: 2.35rem; }
+
+  .workspace[data-view="overview"] .room-hero { grid-template-columns: minmax(0, 1fr); }
+  .room-hero { min-height: 0; border-radius: 1rem; }
+  .hero-copy { width: 100%; padding: 1.25rem .86rem .9rem; }
+  .room-hero-art { inset: 0; background-position: 68% 43%; }
+  .room-hero::after {
+    background: linear-gradient(90deg, #30213de8 0%, #30213d9c 48%, #30213d20 95%),
+                linear-gradient(0deg, #2d1d3afa 0%, #30213d1a 70%);
+  }
+  .hero-copy h1 { font-size: clamp(2.4rem, 9vw, 3.75rem); text-wrap: initial; }
+  .room-kind { font-size: .81rem; background: #2a1b36dd; }
+  #page-description { font-size: .98rem; }
+  .action-dock { height: 3rem; margin-top: .82rem; }
+  .action-hub, .action-hub[data-open="true"] { width: 100%; }
+  .action-trigger { min-height: 2.9rem; font-size: 1rem; }
+  .action-option { min-height: 2.75rem; }
+  .workspace:is([data-view="loans"],[data-view="history"]) .room-hero { min-height: 0; }
+  .workspace:is([data-view="loans"],[data-view="history"]) .hero-copy h1 { font-size: clamp(1.98rem, 7.5vw, 2.75rem); }
+
+  .crew { justify-self: stretch; width: auto; margin: 0 .75rem .75rem; padding: .5rem .5rem .42rem; }
+  .crew-list { gap: .2rem; }
+  .crew-member { flex-basis: max(2.85rem, calc((100% - .8rem) / 5)); font-size: .78rem; }
+  .crew-avatar { width: 2.4rem; }
+  .wallet { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: .55rem; margin-block: .85rem; padding: .68rem .65rem; }
   .wallet h2 { grid-column: 1 / -1; }
   .wallet h2 + .metric { padding-inline-start: 0; border-inline-start: 0; }
-}
+  .metric { gap: .2rem; align-content: start; padding-inline: .42rem .15rem; }
+  .metric-label { font-size: .8rem; line-height: 1.16; }
+  .metric-amount { font-size: clamp(1.06rem, 4.6vw, 1.4rem); }
+  .metric-caption { font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; }
 
-@media (max-width: 580px) {
-  .content { padding-top: .82rem; }
-  .cabinet { gap: .8rem; }
-  .cabinet-header { padding: .88rem .75rem; gap: .7rem; }
-  .cabinet-profile { margin-inline-start: .2rem; }
-  .cabinet-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
-  .room-hero { min-height: 14.6rem; align-items: flex-end; }
-  .hero-copy { width: 100%; padding: .92rem .78rem 1.1rem; }
-  .room-hero-art { inset: 0; background-position: 62% 48%; }
-  .room-hero::after { background: linear-gradient(0deg, #2e203cf9, #30213dd4 40%, #32234140 79%), linear-gradient(90deg,#30213d80,transparent); }
-  .hero-copy h1 { font-size: clamp(2.3rem, 8.5vw, 3.35rem); text-wrap: initial; }
-  .room-kind { font-size: .72rem; background: #2a1b36dd; }
-  .action-dock { margin-top: .75rem; }
-  .canvas-module { padding: .52rem; }
-  .duel-section { margin-bottom: 1.11rem; }
-  .duel-arena { grid-template-columns: minmax(0, .67fr) minmax(6.3rem, 1.25fr) minmax(0, .67fr); gap: .25rem; padding: .64rem .35rem; }
-  .duel-supporter { width: 1.27rem; }
-  .duel-side strong { font-size: .88rem; }
-  .duel-side-stake, .duel-center p { font-size: .73rem; }
-  .duel-open { padding-inline: .34rem; font-size: .76rem; }
-  .duel-compact { grid-template-columns: minmax(0, 1fr) auto; }
+  .duel-arena {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "intro intro" "left right" "actions actions";
+    gap: .6rem;
+    padding: .75rem;
+  }
+  .duel-arena:has(.duel-more:not([hidden])) { grid-template-areas: "intro intro" "left right" "more more" "actions actions"; }
+  .duel-center { display: contents; }
+  .duel-head { grid-area: intro; display: flex; align-items: center; gap: .45rem; text-align: left; }
+  .duel-intro { gap: .18rem; }
+  .duel-center h3 { font-size: clamp(1.12rem, 4.7vw, 1.42rem); }
+  .duel-center p, .duel-side-stake { font-size: .87rem; }
+  .duel-bolt { flex: none; }
+  .duel-side-left { grid-area: left; }
+  .duel-side-right { grid-area: right; }
+  .duel-side {
+    align-content: start;
+    align-self: stretch;
+    min-height: 0;
+    padding: .55rem .25rem .48rem;
+    border: 1px solid #f1d0e44f;
+    border-radius: .7rem;
+    background: #21182d3d;
+  }
+  .duel-emblem { width: 2.65rem; font-size: 1.3rem; }
+  .duel-more { grid-area: more; }
+  .duel-actions { grid-area: actions; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; justify-items: stretch; }
+  .duel-open, .duel-unpin { min-height: 2.75rem; margin-top: 0; }
+  .duel-open { padding-inline: .42rem; }
+  .duel-unpin { font-size: .83rem; }
+  .duel-compact { grid-template-columns: minmax(0, 1fr) minmax(0, auto); gap: .6rem; padding: .7rem; }
+  .duel-compact-state { max-width: 6.9rem; text-align: right; }
   .duel-compact-actions { grid-column: 1 / -1; }
-  .duel-compact-state { max-width: 6.7rem; text-align: right; }
-  .fund-card { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "person action" "progress progress"; gap: .4rem .55rem; }
-  .fund-card-person { grid-area: person; }
-  .fund-card-progress { grid-area: progress; }
-  .fund-card-open { grid-area: action; font-size: .76rem; }
-  .fund-avatar { width: 2.68rem; }
+  .duel-compact-actions .btn { flex: 1 1 auto; min-height: 2.75rem; font-size: .86rem; }
+  .duel-new, .duel-personal .select { min-height: 2.75rem; }
+  .duel-personal .select { font-size: 1rem; }
+
+  .canvas-module { padding: .65rem; }
+  .canvas-controls .btn, .canvas-add { width: 2.75rem; min-height: 2.75rem; }
+  .canvas-options .btn { min-height: 2.75rem; }
+  .canvas-module[data-size="compact"] :is(.loan-list,.duel-list) { max-height: none; margin: 0; padding: 0; overflow: visible; }
+  .filter-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+  .filter-tabs .tab { height: 2.75rem; padding-inline: .2rem; font-size: .85rem; white-space: nowrap; }
+  .loan-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    grid-template-areas: "person amount" "date status" "action action";
+    align-items: center;
+    gap: .52rem;
+    padding: .66rem;
+  }
+  .loan-person { grid-area: person; align-items: start; gap: .42rem; }
+  .loan-avatar { width: 2.45rem; }
+  .loan-title, .loan-caption { white-space: normal; overflow-wrap: anywhere; }
+  .loan-title { font-size: .99rem; line-height: 1.16; }
+  .loan-caption, .loan-date-label, .loan-rate { font-size: .81rem; }
+  .loan-amount { font-size: 1.02rem; overflow-wrap: anywhere; }
+  .loan-date { grid-area: date; }
+  .loan-status { grid-area: status; justify-self: end; width: auto; max-width: 100%; white-space: normal; font-size: .79rem; }
+  .loan-numbers { grid-area: amount; max-width: 7rem; }
+  .row-action { grid-area: action; width: 100%; min-height: 2.75rem; font-size: .93rem; }
+  .fund-card { grid-template-columns: minmax(0, 1fr); gap: .55rem; padding: .7rem; }
+  .fund-avatar { width: 2.6rem; }
+  .fund-card-open { width: 100%; min-height: 2.75rem; }
   .fund-part { grid-template-columns: auto minmax(0, 1fr) auto; }
   .fund-part-action { grid-column: 2 / -1; justify-self: end; }
-  .wallet { margin-block: .8rem; padding: .5rem .62rem .58rem; }
-  .metric-label { font-size: .76rem; }
-  .metric-amount { font-size: 1.07rem; }
-  .metric-caption { font-size: .73rem; }
-  .loan-row { grid-template-columns: minmax(0, 1.55fr) auto auto; grid-template-areas: "person person amount" "date status action"; padding: .53rem .58rem; }
-  .loan-person { grid-area: person; }
-  .loan-date { grid-area: date; padding-left: .26rem; }
-  .loan-status { grid-area: status; justify-self: start; }
-  .loan-numbers { grid-area: amount; }
-  .row-action { grid-area: action; }
-}
 
-@media (max-width: 390px) {
-  .nav-buttons { gap: .08rem; }
-  .nav-button { padding-inline: .15rem; font-size: .76rem; }
-  .nav-button span { display: none; }
+  .cabinet, .cabinet-grid { gap: .85rem; }
+  .cabinet-grid { grid-template-columns: minmax(0, 1fr); }
+  .cabinet-header { padding: .85rem; }
+  .cabinet-profile, #demo-topup-open, #demo-card-action { width: 100%; min-height: 2.75rem; }
+  .demo-card-art { width: 100%; }
+  .cabinet-loan-button { min-height: 2.75rem; }
+  .payment-terms summary, .loan-receipt summary { min-height: 2.75rem; align-content: center; }
+
+  dialog.modal { align-items: end; justify-items: stretch; }
+  dialog.modal > .dialog-box {
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - max(.5rem, env(safe-area-inset-top, 0px)));
+    margin: 0;
+    padding: .9rem max(.9rem, env(safe-area-inset-right)) calc(1rem + env(safe-area-inset-bottom, 0px)) max(.9rem, env(safe-area-inset-left));
+    border-radius: 1.1rem 1.1rem 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .dialog-header { position: sticky; z-index: 1; top: 0; padding-bottom: .45rem; margin-bottom: .6rem; background: var(--paper); }
+  .dialog-header h2 { font-size: clamp(1.34rem, 5vw, 1.62rem); }
+  .dialog-box :is(.btn,.input,.select,.tab) { min-height: 2.75rem; height: auto; }
+  .dialog-box :is(.input,.select) { font-size: 1rem; }
+  .dialog-box input[type="date"] { display: block; appearance: none; text-align: start; }
+  .dialog-box .close-dialog { width: 2.75rem; }
+  .dialog-box .loan-group-option { min-height: 2.75rem; }
+  .form-pair, .detail-terms { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .form-pair { align-items: end; }
+  .fund-part-person, .fund-part-amount, .duel-bet-side, .duel-bet-value { overflow-wrap: anywhere; }
+  .stars span { min-width: 2.75rem; min-height: 2.75rem; }
+  .toast-message, .celebration { bottom: calc(var(--phone-nav) + .65rem); right: .75rem; max-width: calc(100% - 1.5rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
