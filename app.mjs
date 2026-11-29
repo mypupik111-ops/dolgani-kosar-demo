@@ -1,5 +1,5 @@
-import { changeFund, fundPhase, outstandingFundTotal, partAction, reservedAmount, returnAmounts } from "./fund.mjs";
-import { setupDuels } from "./duel.mjs";
+import { changeFund, fundPhase, outstandingFundTotal, partAction, reservedAmount, returnAmounts } from "./fund.mjs?v=75a6130eb0d4";
+import { setupDuels } from "./duel.mjs?v=8c1d9cabf24d";
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
