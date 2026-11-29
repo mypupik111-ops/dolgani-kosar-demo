@@ -122,7 +122,7 @@ function outcomeText(duel) {
   return duel.winner === "void" ? "Очки возвращены" : "Победа · " + duel.options[duel.winner];
 }
 
-export function setupDuels(members, defaultMember, setSticker, onMemberChange) {
+export function setupDuels(members, defaultMember, setSticker, { onMemberChange, pinExample }) {
   const element = (id) => document.getElementById(id);
   const setText = (id, value) => { element(id).textContent = value; };
   const names = new Map(members.map(({ id, name }) => [id, name]));
@@ -142,13 +142,16 @@ export function setupDuels(members, defaultMember, setSticker, onMemberChange) {
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* storage is optional in demo */ }
   let duels = restoreDuels(saved?.duels ?? saved, names);
   let pins = new Map(Object.entries(saved?.pins ?? {}));
+  if (pinExample && !saved?.pinDefaultsApplied && duels.some(({ id, winner }) => id === seedDuel.id && !winner)) {
+    for (const { id } of members) if (!pins.has(id)) pins.set(id, seedDuel.id);
+  }
   let member = defaultMember;
   let selectedId;
   let display = { enabled: false };
 
   function save() {
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ duels, pins: Object.fromEntries(pins) }));
+      localStorage.setItem(storageKey, JSON.stringify({ duels, pins: Object.fromEntries(pins), pinDefaultsApplied: pinExample }));
     } catch { /* keep current demo in memory */ }
   }
 

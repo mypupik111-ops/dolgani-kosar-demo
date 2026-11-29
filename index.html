@@ -102,15 +102,6 @@
       </article>
 
       <section id="room-canvas" aria-label="Модули комнаты" hidden>
-        <div class="canvas-picker" id="canvas-picker" data-open="false">
-          <button class="btn canvas-add" type="button" id="canvas-add" aria-label="Добавить модуль" title="Добавить модуль" aria-expanded="false" aria-controls="canvas-options">
-            <span class="canvas-add-icon" aria-hidden="true">+</span>
-          </button>
-          <div class="canvas-options" id="canvas-options" hidden>
-            <button class="btn" type="button" data-toggle-module="loans" aria-pressed="false">Займы и заявки <span class="canvas-option-icon" aria-hidden="true">+</span></button>
-            <button class="btn" type="button" data-toggle-module="duels" aria-pressed="false" hidden>Список споров <span class="canvas-option-icon" aria-hidden="true">+</span></button>
-          </div>
-        </div>
         <div class="canvas-grid" id="canvas-grid">
           <section class="canvas-module" data-module="loans" aria-labelledby="canvas-loans-title" hidden>
             <header class="canvas-module-header"><h3 id="canvas-loans-title">Займы и заявки</h3></header>
@@ -121,6 +112,15 @@
             <div class="duel-list" id="canvas-duels"></div>
             <p class="duel-empty" id="canvas-duels-empty" hidden>Пока нет активных споров.</p>
           </section>
+        </div>
+        <div class="canvas-picker" id="canvas-picker" data-open="false">
+          <button class="btn canvas-add" type="button" id="canvas-add" aria-label="Добавить модуль" title="Добавить модуль" aria-expanded="false" aria-controls="canvas-options">
+            <span class="canvas-add-icon" aria-hidden="true">+</span>
+          </button>
+          <div class="canvas-options" id="canvas-options" hidden>
+            <button class="btn" type="button" data-toggle-module="loans" aria-pressed="false">Займы и заявки <span class="canvas-option-icon" aria-hidden="true">+</span></button>
+            <button class="btn" type="button" data-toggle-module="duels" aria-pressed="false" hidden>Список споров <span class="canvas-option-icon" aria-hidden="true">+</span></button>
+          </div>
         </div>
       </section>
 

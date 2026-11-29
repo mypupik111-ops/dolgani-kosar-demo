@@ -108,8 +108,9 @@ function loadFunds() {
 }
 
 let storedDemo = demoSnapshot();
+const demoOnly = document.documentElement.hasAttribute("data-demo-only");
 const demoMemberStorage = "dolgani-kosar-demo-member-v1";
-const layoutStorage = (id) => "dolgani-kosar-room-layout-v1:" + id;
+const layoutStorage = (id, version = demoOnly ? 2 : 1) => `dolgani-kosar-room-layout-v${version}:${id}`;
 const layouts = new Map();
 try {
   storedDemo.user = demoMembers.find(({ id }) => id === localStorage.getItem(demoMemberStorage)) ?? demoUser;
@@ -118,7 +119,6 @@ let demoFunds = loadFunds();
 let demoCardLinked = false;
 try { demoCardLinked = localStorage.getItem(cardStorage) === "linked"; } catch { /* storage is optional in demo */ }
 let remote = null;
-const demoOnly = document.documentElement.hasAttribute("data-demo-only");
 let sessionReady = demoOnly;
 const routedViews = new Set(["cabinet", "duels", "loans", "history"]);
 let view = routedViews.has(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
@@ -149,12 +149,17 @@ function saveDemo() {
 function roomLayout() {
   const id = current().user.id;
   if (!layouts.has(id)) {
-    let entries = [];
+    const defaults = demoOnly ? { loans: "wide" } : {};
+    let saved = defaults;
     try {
-      const saved = JSON.parse(localStorage.getItem(layoutStorage(id)));
-      entries = Object.entries(saved ?? {}).filter(([module, size]) =>
-        ["loans", "duels"].includes(module) && ["compact", "wide"].includes(size));
+      saved = JSON.parse(localStorage.getItem(layoutStorage(id))) ?? defaults;
+      if (demoOnly && saved === defaults) {
+        const previous = JSON.parse(localStorage.getItem(layoutStorage(id, 1)));
+        saved = { ...defaults, ...previous };
+      }
     } catch { /* storage is optional */ }
+    const entries = Object.entries(saved).filter(([module, size]) =>
+      ["loans", "duels"].includes(module) && ["compact", "wide"].includes(size));
     layouts.set(id, new Map(entries));
   }
   return layouts.get(id);
@@ -1092,10 +1097,13 @@ $$("[data-filter]").forEach((button) => button.addEventListener("click", () => {
   render();
 }));
 
-const duels = setupDuels(demoMembers, storedDemo.user.id, setSticker, (id) => {
-  storedDemo.user = demoMembers.find((member) => member.id === id);
-  try { localStorage.setItem(demoMemberStorage, id); } catch { /* keep the current member in memory */ }
-  render();
+const duels = setupDuels(demoMembers, storedDemo.user.id, setSticker, {
+  pinExample: demoOnly,
+  onMemberChange(id) {
+    storedDemo.user = demoMembers.find((member) => member.id === id);
+    try { localStorage.setItem(demoMemberStorage, id); } catch { /* keep the current member in memory */ }
+    render();
+  },
 });
 $("#action-duel").addEventListener("click", () => {
   actionMenu.close(true);

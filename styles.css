@@ -321,13 +321,13 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .canvas-add:is(:hover,[aria-expanded="true"]) { border-color: #9e82b3; background: #493659; color: var(--cream); }
 .canvas-add-icon { display: block; font-size: 1.3rem; font-weight: 600; line-height: 1; transition: transform .2s ease; }
 .canvas-picker[data-open="true"] .canvas-add-icon { transform: rotate(45deg); }
-.canvas-options { position: absolute; z-index: 1; inset: calc(100% + .38rem) 0 auto auto; width: 13rem; display: grid; gap: .32rem; padding: .36rem; border: 1px solid #a183b6; border-radius: .7rem; background: #39294d; box-shadow: 0 4px 0 #180f24, 0 12px 25px #160d25a8; animation: menu-in .17s ease both; }
+.canvas-options { position: absolute; z-index: 1; inset: auto 0 calc(100% + .38rem) auto; width: 13rem; display: grid; gap: .32rem; padding: .36rem; border: 1px solid #a183b6; border-radius: .7rem; background: #39294d; box-shadow: 0 4px 0 #180f24, 0 12px 25px #160d25a8; animation: menu-in .17s ease both; }
 .canvas-options .btn { justify-content: space-between; width: 100%; min-height: 2.25rem; height: auto; padding: .36rem .52rem; border-color: #725984; background: #4b365e; color: var(--cream); }
 .canvas-options .btn:hover { background: #654d7e; }
 .canvas-option-icon { font-size: 1.22rem; line-height: 1; color: var(--lime); }
 .canvas-options [aria-pressed="true"] .canvas-option-icon { color: var(--pink); }
 .canvas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .75rem; }
-.canvas-grid:has(.canvas-module:not([hidden])) { margin-top: .55rem; }
+.canvas-grid:has(.canvas-module:not([hidden])) { margin-bottom: .55rem; }
 .canvas-module { min-width: 0; padding: .65rem; border: 1px solid #6e5781; border-radius: .72rem; background: #392a4b; container-type: inline-size; }
 .canvas-module[data-size="wide"] { grid-column: 1 / -1; }
 .canvas-module[data-size="compact"] :is(.loan-list,.duel-list) { max-height: 15.5rem; overflow: auto; padding: .25rem; margin: -.25rem; scrollbar-color: #9a7eb3 #342443; }
